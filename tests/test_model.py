@@ -30,10 +30,17 @@ def test_generate_uses_condition_when_provided():
     assert all(sequence.startswith("AMT 2 STOP") for sequence in outputs)
 
 
-def test_generate_rejects_order_overlapping_condition():
+def test_generate_without_order_strips_present_blocks():
+    model = MatraGenoa(pretrained=False, vocab=Vocab())
+    outputs = model.generate(n=1, forward=1, condition="AMT 2 STOP")
+    assert len(outputs) == 1
+    assert outputs[0].startswith("AMT 2 STOP")
+
+
+def test_generate_rejects_explicit_order_overlapping_condition():
     model = MatraGenoa(pretrained=False, vocab=Vocab())
     try:
-        model.generate(n=1, forward=1, condition="AMT 2 STOP")
+        model.generate(n=1, forward=1, condition="AMT 2 STOP", order=["AMT"])
         raise AssertionError("expected ValueError for order/condition overlap")
     except ValueError as exc:
         assert "AMT" in str(exc)
